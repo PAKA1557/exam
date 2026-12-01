@@ -236,3 +236,12 @@ details > summary { cursor: pointer; color: var(--accent); font-weight: 600; min
   background: var(--fg); color: #fff; padding: 0.8rem 1.25rem; border-radius: 0.6rem; font-weight: 600; max-width: calc(100vw - 2rem);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
+
+/* 단답·서술 모아보기 */
+.browse-entry { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.browse-entry > div { flex: 1; min-width: 14rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.browse-bar { position: sticky; top: var(--tb, 3.6rem); z-index: 5; background: var(--bg); padding-block: 0.5rem; border-bottom: 1px solid var(--line); }
+.browse-unit { font-size: 1rem; color: var(--muted); margin-top: 0.5rem; }
+.points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+.points li { display: flex; gap: 0.75rem; padding: 0.55rem 0.8rem; background: var(--soft); border-radius: 0.5rem; }
+.points .pts { margin-left: auto; font-weight: 700; color: var(--muted); white-space: nowrap; }

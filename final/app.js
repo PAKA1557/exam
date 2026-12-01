@@ -70,7 +70,7 @@
   }
   function render() {
     const fn = { home: renderHome, setup: renderSetup, practice: renderPractice, presult: renderPResult,
-      examIntro: renderExamIntro, exam: renderExam, eresult: renderEResult, wrong: renderWrong }[view];
+      examIntro: renderExamIntro, exam: renderExam, eresult: renderEResult, wrong: renderWrong, browse: renderBrowse }[view];
     app.innerHTML = fn();
     if (view === 'exam') startTimer();
     const auto = app.querySelector('[data-autofocus]');
@@ -113,6 +113,10 @@
           <p class="mode-meta">4지선다 20 · 단답형 5 · 서술형 5. 고정 3회분과 무작위 회차.</p>
           <span class="mode-go">시험 보기 →</span></button>
       </div>
+      <button class="mode browse-entry" data-act="browse">
+        <div><h2>단답·서술 모아보기</h2>
+        <p class="mode-meta">단답형 ${BANK.filter((q) => q.t === 'short').length}문항과 서술형 ${BANK.filter((q) => q.t === 'essay').length}문항을 한 화면에 모았습니다. 문제를 읽고 눌러서 정답·모범답안을 확인하며 외우는 용도입니다.</p></div>
+        <span class="mode-go">모아보기 →</span></button>
       <div class="two">
         <section class="panel">
           <div class="row"><h2 style="font-size:1.15rem">오답노트</h2><span class="spacer"></span><span class="muted">${nW}문항</span></div>
@@ -290,6 +294,60 @@
   }
 
   // ===================== 오답노트 =====================
+  // ===================== 단답·서술 모아보기 =====================
+  // 채점 없이 문제와 정답을 훑어보는 화면. 정답은 펼칠 때만 그린다.
+  let B = null;
+  function newBrowse() { return { types: ['short', 'essay'], units: E.UNITS.slice(), lv: 'all', open: {}, all: false }; }
+  function browseList() {
+    return BANK.filter((q) => B.types.includes(q.t) && B.units.includes(q.u) && (B.lv === 'all' || q.lv === B.lv));
+  }
+  function browseAnswer(q) {
+    if (q.t === 'short') {
+      return `<div class="fb ok"><p><b>정답</b> ${esc(q.a[0])}${q.a.length > 1 ? ` <span class="muted small">(인정: ${q.a.slice(1).map(esc).join(', ')})</span>` : ''}</p>
+        ${q.why ? `<p>${esc(q.why)}</p>` : ''}<p class="src">근거: ${esc(q.src)}</p></div>`;
+    }
+    return `<div class="field"><span class="label">모범답안</span><div class="model">${esc(q.model)}</div></div>
+      <div class="field"><span class="label">채점 포인트</span><ul class="points">${q.rubric.map((r) => `<li><span>${esc(r.l)}</span><span class="pts">${r.p}점</span></li>`).join('')}</ul></div>
+      <p class="src">근거: ${esc(q.src)}</p>`;
+  }
+  function renderBrowse() {
+    const list = browseList();
+    const base = BANK.filter((q) => q.t !== 'mc');
+    let n = 0;
+    return `<div class="wrap">
+      <button class="link" data-act="home">← 처음으로</button>
+      <header class="home-head"><p class="eyebrow">채점 없이 훑어보기</p><h1>단답·서술 모아보기</h1></header>
+      <div class="field"><span class="label">유형</span><div class="chips">
+        ${['short', 'essay'].map((t) => chip('b-type', t, B.types.includes(t), E.TYPE_NAME[t], base.filter((q) => q.t === t && B.units.includes(q.u) && (B.lv === 'all' || q.lv === B.lv)).length)).join('')}</div></div>
+      <div class="field"><span class="label">단원</span><div class="chips">
+        ${E.UNITS.map((u) => chip('b-unit', u, B.units.includes(u), esc(E.UNIT_NAME[u]), base.filter((q) => q.u === u && B.types.includes(q.t) && (B.lv === 'all' || q.lv === B.lv)).length)).join('')}</div></div>
+      <div class="field"><span class="label">난이도</span><div class="chips">
+        ${[['all', '전체'], ['B', 'B급만'], ['A', 'A급만']].map(([v, l]) => chip('b-lv', v, B.lv === v, l)).join('')}</div></div>
+      <div class="row browse-bar"><span class="muted">${list.length}문항</span><span class="spacer"></span>
+        <button class="btn ghost" data-act="b-all">${B.all ? '정답 모두 접기' : '정답 모두 펼치기'}</button></div>
+      ${E.TYPES.filter((t) => B.types.includes(t)).map((t) => {
+        const l = list.filter((q) => q.t === t);
+        if (!l.length) return '';
+        return `<section class="field"><h2 style="font-size:1.3rem">${E.TYPE_NAME[t]} <span class="muted small">${l.length}</span></h2>
+          ${E.UNITS.map((u) => {
+            const lu = l.filter((q) => q.u === u);
+            if (!lu.length) return '';
+            return `<h3 class="browse-unit">${esc(E.UNIT_NAME[u])}</h3>${lu.map((q) => {
+              n++;
+              const open = B.all || B.open[q.id];
+              return `<article class="ritem">
+                <div class="row"><span class="qnum">${n}.</span>${lvTag(q)}<span class="tag">${esc(q.sec)}</span></div>
+                <p class="rq">${esc(q.q)}</p>${q.given ? `<div class="given">${esc(q.given)}</div>` : ''}
+                ${open ? browseAnswer(q) : ''}
+                <div><button class="btn ${open ? 'plain' : 'ghost'}" data-act="b-toggle" data-id="${q.id}">${open ? '접기' : q.t === 'short' ? '정답 보기' : '모범답안 보기'}</button></div>
+              </article>`;
+            }).join('')}`;
+          }).join('')}</section>`;
+      }).join('')}
+      ${list.length ? '' : '<p class="muted">고른 조건에 맞는 문항이 없습니다.</p>'}
+    </div>`;
+  }
+
   function renderWrong() {
     const ids = BANK.filter((q) => S.wrong[q.id]).map((q) => q.id);
     return `<div class="wrap">
@@ -602,6 +660,21 @@
         return startPractice(ids, P.label + ' · 틀린 문제');
       }
       case 'wrong': return go('wrong');
+      case 'browse': B = B || newBrowse(); return go('browse');
+      case 'b-type': case 'b-unit': {
+        const key = act === 'b-type' ? 'types' : 'units';
+        const v = el.dataset.val; const l = B[key];
+        if (l.includes(v)) { if (l.length > 1) l.splice(l.indexOf(v), 1); } else l.push(v);
+        return render();
+      }
+      case 'b-lv': B.lv = el.dataset.val; return render();
+      case 'b-all': B.all = !B.all; B.open = {}; return render();
+      case 'b-toggle': {
+        const id = el.dataset.id;
+        if (B.all) { B.all = false; browseList().forEach((q) => { B.open[q.id] = true; }); }
+        if (B.open[id]) delete B.open[id]; else B.open[id] = true;
+        const y = window.scrollY; render(); window.scrollTo(0, y); return;
+      }
       case 'wrong-start': return startPractice(BANK.filter((q) => S.wrong[q.id]).map((q) => q.id), '오답노트');
       case 'wrong-remove': delete S.wrong[el.dataset.id]; save(); return render();
       case 'exam-intro': return go('examIntro');
