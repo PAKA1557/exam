@@ -2,16 +2,17 @@
 (function (root) {
   const EXAM_MIN = 50;
   const POINTS = { mc: 2, short: 4, essay: 8 };
-  // 실전 1회분: 4지선다 20 · 단답 5 · 서술 5, 범위 분량 비례(약관 약 30%, 3편 약 70%)
+  // 실전 1회분: 4지선다 20 · 단답 5 · 서술 5. 4지선다는 범위 분량에 맞춰(약관 5 · 7장 3 · 8장 5 · 9장 3 · 10장 4),
+  // 단답·서술은 단원마다 1문항씩
   const QUOTA = {
-    mc: { law: 6, ch7: 5, ch8: 9 },
-    short: { law: 2, ch7: 1, ch8: 2 },
-    essay: { law: 2, ch7: 1, ch8: 2 },
+    mc: { law: 5, ch7: 3, ch8: 5, ch9: 3, ch10: 4 },
+    short: { law: 1, ch7: 1, ch8: 1, ch9: 1, ch10: 1 },
+    essay: { law: 1, ch7: 1, ch8: 1, ch9: 1, ch10: 1 },
   };
   const TYPES = ['mc', 'short', 'essay'];
-  const UNITS = ['law', 'ch7', 'ch8'];
-  const UNIT_NAME = { law: '약관규제법', ch7: '제7장 생명보험의 개요', ch8: '제8장 생명보험 상품' };
-  const UNIT_SHORT = { law: '약관', ch7: '7장', ch8: '8장' };
+  const UNITS = ['law', 'ch7', 'ch8', 'ch9', 'ch10'];
+  const UNIT_NAME = { law: '약관규제법', ch7: '제7장 생명보험의 개요', ch8: '제8장 생명보험 상품', ch9: '제9장 제3보험의 개요', ch10: '제10장 제3보험 상품' };
+  const UNIT_SHORT = { law: '약관', ch7: '7장', ch8: '8장', ch9: '9장', ch10: '10장' };
   const TYPE_NAME = { mc: '4지선다', short: '단답형', essay: '서술형' };
   const FIXED_ROUNDS = 3;
 

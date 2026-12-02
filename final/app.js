@@ -94,8 +94,8 @@
     return `<div class="wrap home">
       <header class="home-head">
         <p class="eyebrow">금융보험의 이해 · 2026 2학기 기말 대비</p>
-        <h1>약관규제법 · 생명보험(제3편)</h1>
-        <p class="lede">강의자료 「약관의 규제에 관한 법률」과 「생명보험이란 무엇인가 2026」 제7·8장(251~281쪽). 형광펜·필기 강조 부분 위주로 냈습니다.</p>
+        <h1>약관규제법 · 생명보험 · 제3보험</h1>
+        <p class="lede">강의자료 「약관의 규제에 관한 법률」과 「생명보험이란 무엇인가 2026」 제3편 생명보험(제7·8장)과 제4편 제3보험(제9·10장), 교재 251~328쪽. 형광펜·필기 강조 부분 위주로 냈습니다.</p>
       </header>
       ${live ? `<div class="panel resume"><div><b>실전 ${esc(live.label)} 진행 중</b> <span class="muted">· 남은 시간 ${mmss(live.deadline - Date.now())}</span></div><span class="spacer"></span>
         <button class="btn" data-act="exam-resume">이어서 풀기</button><button class="btn plain" data-act="exam-abandon">그만두기</button></div>` : ''}
@@ -376,7 +376,7 @@
       <header class="home-head"><p class="eyebrow">실전 모의고사</p><h1>50분 · 100점</h1></header>
       <div class="panel soft"><ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.3rem">
         <li>4지선다 20문항 × 2점, 단답형 5문항 × 4점, 서술형 5문항 × 8점</li>
-        <li>범위 비율은 약관규제법 약 30%, 제3편 약 70%. B급과 A급이 섞여 나옵니다.</li>
+        <li>4지선다는 약관 5 · 7장 3 · 8장 5 · 9장 3 · 10장 4문항, 단답·서술은 단원마다 1문항씩. B급과 A급이 섞여 나옵니다.</li>
         <li>시간이 끝나면 자동으로 제출됩니다. 실수로 창을 닫아도 남은 시간 그대로 이어서 풀 수 있습니다.</li>
         <li>4지선다·단답형은 자동 채점하고, 서술형은 제출 뒤 모범답안과 채점 기준을 보고 직접 채점합니다.</li>
       </ul></div>

@@ -19,7 +19,7 @@ for (const q of BANK) {
     assert.ok(E.TYPES.includes(q.t), '유형 t');
     assert.ok(['A', 'B'].includes(q.lv), '수준 lv');
     assert.ok(q.sec && q.q && q.src, 'sec·q·src 필요');
-    const prefix = { law: 'l', ch7: 'c', ch8: 'p' }[q.u] + q.lv.toLowerCase() + '-' + { mc: 'm', short: 's', essay: 'e' }[q.t];
+    const prefix = { law: 'l', ch7: 'c', ch8: 'p', ch9: 't', ch10: 's' }[q.u] + q.lv.toLowerCase() + '-' + { mc: 'm', short: 's', essay: 'e' }[q.t];
     assert.ok(q.id.startsWith(prefix), `id 머리 ${prefix}`);
     if (q.t === 'mc') {
       assert.strictEqual(q.ch.length, 4, '선지 4개');
