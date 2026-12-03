@@ -36,6 +36,9 @@ ${body}
 ${safe(read('questions.js'))}
 </script>
 <script>
+${safe(read('notes.js'))}
+</script>
+<script>
 ${safe(read('engine.js'))}
 </script>
 <script>

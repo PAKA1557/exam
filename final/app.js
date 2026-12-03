@@ -70,7 +70,7 @@
   }
   function render() {
     const fn = { home: renderHome, setup: renderSetup, practice: renderPractice, presult: renderPResult,
-      examIntro: renderExamIntro, exam: renderExam, eresult: renderEResult, wrong: renderWrong, browse: renderBrowse }[view];
+      examIntro: renderExamIntro, exam: renderExam, eresult: renderEResult, wrong: renderWrong, browse: renderBrowse, notes: renderNotes }[view];
     app.innerHTML = fn();
     if (view === 'exam') startTimer();
     const auto = app.querySelector('[data-autofocus]');
@@ -113,6 +113,10 @@
           <p class="mode-meta">4지선다 20 · 단답형 5 · 서술형 5. 고정 3회분과 무작위 회차.</p>
           <span class="mode-go">시험 보기 →</span></button>
       </div>
+      <button class="mode browse-entry notes-entry" data-act="notes">
+        <div><h2>핵심 정리집</h2>
+        <p class="mode-meta">약관규제법부터 제10장까지 단원별 요약. 필기로 시험·매우 중요 표시된 곳을 따로 표시했습니다.</p></div>
+        <span class="mode-go">정리집 보기 →</span></button>
       <button class="mode browse-entry" data-act="browse">
         <div><h2>단답·서술 모아보기</h2>
         <p class="mode-meta">단답형 ${BANK.filter((q) => q.t === 'short').length}문항과 서술형 ${BANK.filter((q) => q.t === 'essay').length}문항을 한 화면에 모았습니다. 문제를 읽고 눌러서 정답·모범답안을 확인하며 외우는 용도입니다.</p></div>
@@ -345,6 +349,27 @@
           }).join('')}</section>`;
       }).join('')}
       ${list.length ? '' : '<p class="muted">고른 조건에 맞는 문항이 없습니다.</p>'}
+    </div>`;
+  }
+
+  // ===================== 핵심 정리집 =====================
+  const NOTES = window.FINAL_NOTES || [];
+  let noteU = NOTES.length ? NOTES[0].u : 'law';
+  function renderNotes() {
+    const i = Math.max(0, NOTES.findIndex((n) => n.u === noteU));
+    const n = NOTES[i];
+    const next = NOTES[i + 1];
+    return `<div class="wrap">
+      <button class="link" data-act="home">← 처음으로</button>
+      <header class="home-head"><p class="eyebrow">시험 직전 훑어보기</p><h1>핵심 정리집</h1>
+        <div class="legend-notes"><b class="star">시험</b> 필기로 시험·매우 중요 표시 <i class="memo">필기</i> 필기·수업 메모 <span class="skip">제외</span> 빼거나 ‘알기만’ 표시</div></header>
+      <div class="chips note-tabs">${NOTES.map((x) => chip('note-u', x.u, x.u === n.u, esc(E.UNIT_NAME[x.u]))).join('')}</div>
+      <article class="notes"><div class="row"><h2>${esc(n.title)}</h2><span class="spacer"></span><span class="tag">${esc(n.src)}</span></div>
+        ${n.html.replace(/<table/g, '<div class="tbl"><table').replace(/<\/table>/g, '</table></div>')}</article>
+      <div class="row">
+        <button class="btn big" data-act="note-practice" data-u="${n.u}">이 단원 문제 풀기</button>
+        ${next ? `<button class="btn ghost big" data-act="note-u" data-val="${next.u}">다음: ${esc(E.UNIT_NAME[next.u])} →</button>` : ''}
+      </div>
     </div>`;
   }
 
@@ -661,6 +686,9 @@
       }
       case 'wrong': return go('wrong');
       case 'browse': B = B || newBrowse(); return go('browse');
+      case 'notes': return go('notes');
+      case 'note-u': noteU = el.dataset.val; return go('notes');
+      case 'note-practice': setup = newSetup('N'); setup.units = [el.dataset.u]; return go('setup');
       case 'b-type': case 'b-unit': {
         const key = act === 'b-type' ? 'types' : 'units';
         const v = el.dataset.val; const l = B[key];
