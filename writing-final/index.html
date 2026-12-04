@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사고와 표현 기말</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/* VOICE everyday study: calm, exact, an exam booklet
+   IDEA a marked answer sheet: 100 point cells, red grading pen on white paper
+   PICTURE the 100-cell score grid, each question a block of cells sized by its points
+   COLOUR paper white, ink, blue-black ink band, red pen for the two must-come questions
+   TYPE Noto Serif KR display + IBM Plex Sans KR text
+   LAYOUT top band: title, grid full width, tabs; below one reading column; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#16181d,#e9e9ec);--mut:light-dark(#5b6070,#a3a8b6);--line:light-dark(#d9dbe1,#2c303a);--soft:light-dark(#f3f4f7,#1a1d24);--band:light-dark(#1b2a5c,#0c1430);--bandink:#f4f5fa;--red:light-dark(#cf1f2e,#ff5a64);--blue:light-dark(#2448b8,#8aa6ff);--pale:light-dark(#fdecee,#3a1a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+h1{font:900 clamp(30px,5vw,46px)/1.1 "Noto Serif KR",serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 22px;color:#c4cbe4;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:3px}
+.grid i{aspect-ratio:1;border-radius:2px;background:#5d6ea8;max-height:34px}
+.grid i.h{background:#ff5a64}
+.grid i:nth-child(odd).h{background:#f0464f}
+.legend{display:grid;grid-template-columns:6fr 6fr 2fr 2fr 2fr 2fr;gap:3px;margin-top:8px}
+.legend a{color:var(--bandink);text-decoration:none;border-top:2px solid #8e9bc9;padding-top:6px;font-size:13px;line-height:1.35}
+.legend a.h{border-color:#ff5a64}
+.legend b{display:block;font:700 22px/1 "Noto Serif KR",serif}
+.legend span{display:block}
+.legend a:hover span,.legend a:focus-visible span{text-decoration:underline}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(5vw,16px)}
+nav.tabs .wrap{max-width:calc(1000px + 10vw)}
+.tab{font:600 16px "IBM Plex Sans KR",sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.score{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mut)}
+.score strong{font:900 26px/1 "Noto Serif KR",serif;color:var(--red);white-space:nowrap}
+.tool{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:600 14px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.q{border-top:2px solid var(--ink);padding:22px 0 30px}
+.q header{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.q .no{font:900 40px/1 "Noto Serif KR",serif}
+.q h2{font:700 22px/1.3 "Noto Serif KR",serif;margin:0;flex:1}
+.q .pts{white-space:nowrap;font-weight:700;color:var(--mut)}
+.q.h .no,.q.h .pts{color:var(--red)}
+.q.h .pts::after{content:" · 무조건 출제";font-weight:600}
+blockquote{margin:14px 0;padding:14px 18px;background:var(--soft);border-left:3px solid var(--line);font-size:15.5px}
+blockquote p{margin:0 0 10px}
+.ans{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ans summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 16px;font-weight:700;color:var(--red);list-style:none}
+.ans summary::before{content:"＋";margin-right:10px}
+.ans[open] summary::before{content:"－"}
+.ans>.body{padding:4px 18px 18px;border-top:1px dashed var(--line)}
+.mine{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-weight:600}
+.mine input{width:6em;font:16px "IBM Plex Sans KR",sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700}
+.scroll{overflow-x:auto}
+h3{font:700 19px/1.35 "Noto Serif KR",serif;margin:26px 0 8px}
+h4{font-size:17px;margin:18px 0 6px}
+code{overflow-wrap:anywhere}
+strong{font-weight:700}
+.sum{border-top:2px solid var(--ink);padding:22px 0 28px}
+.sum h2{font:700 26px/1.25 "Noto Serif KR",serif;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sum.hot h2{color:var(--red)}
+.must{font:700 13px "IBM Plex Sans KR",sans-serif;color:var(--red);background:var(--pale);border-radius:999px;padding:3px 10px}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
+.toc button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 14px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.toc button.hot{border-color:var(--red);color:var(--red)}
+.note{font-size:14px;color:var(--mut);margin:18px 0 0}
+[hidden]{display:none!important}
+@media(max-width:600px){
+.legend span{display:none}.legend b{font-size:18px}.legend a::after{content:attr(data-p);font-size:13px}
+.q .no{font-size:32px}.q h2{font-size:19px}
+table{font-size:13px}th,td{padding:6px 5px}
+.score{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:no-preference){.grid i{animation:fill .5s both}@keyframes fill{from{opacity:0;transform:scale(.4)}}}
+</style>
+</head>
+<body>
+<div class="top band"><div class="wrap">
+<h1>AI시대의 사고와 표현 기말</h1>
+<p class="sub">서술형 6문항 · 100점 · 요약하기와 참고문헌이 가장 큰 두 문제</p>
+<div class="grid" id="grid" aria-hidden="true"></div>
+<div class="legend">
+<a href="#questions" data-q="1" data-p="30" class="h"><b>1</b><span>요약하기 30점</span></a>
+<a href="#questions" data-q="2" data-p="30" class="h"><b>2</b><span>출처·참고문헌 30점</span></a>
+<a href="#questions" data-q="3" data-p="10"><b>3</b><span>논리적 오류 10</span></a>
+<a href="#questions" data-q="4" data-p="10"><b>4</b><span>보고서 10</span></a>
+<a href="#questions" data-q="5" data-p="10"><b>5</b><span>시사적 글쓰기 10</span></a>
+<a href="#questions" data-q="6" data-p="10"><b>6</b><span>감상문 10</span></a>
+</div>
+</div></div>
+<nav class="tabs"><div class="wrap" role="tablist">
+<button class="tab" role="tab" id="t-questions" data-v="questions">예상문제</button>
+<button class="tab" role="tab" id="t-summary" data-v="summary">요약집</button>
+<span class="score" id="scorebox">내 점수 <strong id="total">0 / 100</strong></span>
+</div></nav>
+<main class="band"><div class="wrap">
+<div id="v-questions">
+<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px"><button class="tool" id="openall" type="button">답안 모두 펼치기</button><button class="tool" id="resetsc" type="button">점수 지우기</button></p>
+<article class="q" id="q1"><header><span class="no">1</span><h2>요약하기</h2><span class="pts">30점</span></header>
+<div class="body"><p>다음 글을 읽고 물음에 답하시오.</p>
+<blockquote>
+<p><strong>AI 교과목 학습자 중심으로 개편해야</strong></p>
+<p>우리 대학은 2026학년도 교육과정 개편과 관련해 생성형 인공지능(AI) 관련 교과목을 신설 및 개편해 AX 마이크로디그리를 편성하기로 하였다. 이번 AX 마이크로디그리 개발은 기존 전공 위주의 한계 극복 및 학습자에 대한 AI 역량 강화 필요성과 각 학과 전공 교육과정에 AI 관련 내용을 반영하여 급변하는 산업 수요에 대응하기 위함이다. 이는 학습자에게 AI 관련 분야를 학습할 수 있도록 개발하는 방향에서 추진되고 있다. 전공 교육과정과 K-MOOC를 연계해 운영하는 마이크로디그리 2026학년도 교육과정에 AI 관련 과목을 신설 및 개편하도록 하였다.</p>
+<p>AI 기술 발전이 대학과 연구 현장을 바꾸어 놓았다. 이제 AI 관련 교육은 선택이 아니라 필수이다. 최근 AI는 교수의 논문 작성, 데이터 분석, 실험, 이미지 생성 등 연구 전반에 개입하고 있어 AI 활용과 연구 윤리 문제가 대두되고 있다. 학생들의 과제 작성에도 적극적으로 활용되고 있는데, 학생들이 제출한 과제를 읽은 교수들은 과제 전체를 AI에 의존하는 비중이 높다고 한다. AI에 의존해 과제를 작성하는 학생들은 창의성을 상실하게 되었고, 심각한 AI 표절에 대한 대응 전략도 필요하다고 걱정을 한다. 이는 우리 대학뿐 아니라 많은 대학이 함께 풀어야 할 과제이기도 하다.</p>
+<p>2026학년도 교육과정 개편에 있어서 AI 관련 교과목 신설 및 개편은 급변하는 산업수요에 적극 대응하기 위해 학생들의 AI 역량 강화, 새로운 지식 산업을 창출할 수 있는 문제해결 능력 향상 등에 초점이 맞추어졌다고 할 수 있다. 그런데 AI 관련 교과목을 신설 및 개편 과정에서 대학 본부와 학과 간의 소통 또는 이견(異見)이 원활하게 논의되지 않아 일부 내용은 혼선이 빚어지기도 하였다. 몇몇 단대와 학과는 AI 관련 교과목의 신설 및 개편에 대해 이견을 제시하기도 하였다. 전공 교육과정에 AI 관련 교과목 도입 이후 나타나게 될 문제를 고려하지 않거나, 무의미하게 운영된다면 그 피해는 학생들이 고스란히 받게 된다. 그래서 AI 관련 교육의 대상자인 학습자를 고려한 교과 내용으로 신설 및 개편되어야 한다.</p>
+<p>교육과정에 AI 관련 교과목 신설 및 개편에 대한 방향성에 대해 대학 본부와 학과는 공감하고 있다. AI 관련 교과목의 교육과정 개편과 관련해 학과 단위의 교과 과정 구성 체계를 면밀하게 검토해 추진할 필요성도 제기되었다. 내년부터 적용하게 될 AI 관련 교과목의 신설과 개편에 있어서 각 학과는 학습자 중심으로 개발해야 하며, 대학 본부는 각 학과의 의견 수렴은 물론 행·재정 등의 지원도 적극 검토해야 한다.</p>
+<p>— 출처: 동의대신문</p>
+</blockquote>
+<p>(1) 요약하기의 개념을 쓰고, 요약하기가 "단순히 문장을 줄이는 기술"이 아닌 이유를 설명하시오. (5점)</p>
+<p>(2) 요약의 목적 세 가지를 쓰시오. (5점)</p>
+<p>(3) 위 글의 전체 구조를 서론–본론–결론으로 나누어 각 부분의 핵심 내용을 쓰시오. (6점)</p>
+<p>(4) 위 글에서 요약할 때 생략해도 되는 세부 정보·예시를 두 가지 이상 찾고, 생략해도 되는 판단 기준을 쓰시오. (4점)</p>
+<p>(5) 위 글을 자신의 언어로 4~5문장 이내로 요약하시오. (10점)</p></div>
+<details class="ans"><summary>모범답안 · 채점 포인트</summary><div class="body"><p><strong>(1)</strong> 요약하기란 글이나 말의 핵심 내용을 간결하게 재구성하는 사고 활동이다. 단순히 문장을 줄이는 것이 아니라, 글 전체를 정확히 이해하고 중심 아이디어를 파악한 뒤 불필요한 세부사항을 제거하고 핵심만을 <strong>자신의 언어로</strong> 다시 표현하는 과정이기 때문이다. 이 과정에서 원문의 의미를 왜곡하지 않아야 하므로 문해력과 사고력이 함께 요구된다.</p>
+<ul>
+<li>채점: 개념 정의(2) / 이해→중심 파악→세부 제거→자신의 언어로 재구성(2) / 왜곡 금지 또는 문해력·사고력(1)</li>
+</ul>
+<p><strong>(2)</strong> ① 핵심 정보 파악과 정리 ② 표현력과 글쓰기 능력 향상 ③ 비판적 사고와 정보 선별 능력 강화</p>
+<ul>
+<li>채점: 각 1.5점 + 한 줄 설명이 있으면 0.5점</li>
+</ul>
+<p><strong>(3)</strong></p>
+<ul>
+<li>서론(1단락): 대학이 산업 수요 대응과 학습자의 AI 역량 강화를 위해 2026학년도 교육과정에서 AI 교과목을 신설·개편하여 AX 마이크로디그리를 편성하기로 했다.</li>
+<li>본론①(2단락): AI 교육은 이제 필수이지만, 연구와 과제에서 AI 의존이 높아져 창의성 상실·AI 표절 문제가 대두되고 있다.</li>
+<li>본론②(3단락): 개편 과정에서 본부와 학과 간 소통이 원활하지 않아 혼선이 빚어졌고, 문제를 고려하지 않은 개편은 학생 피해로 이어지므로 학습자를 고려해야 한다.</li>
+<li>결론(4단락): 학과는 학습자 중심으로 교과목을 개발하고, 본부는 의견 수렴과 행·재정 지원을 적극 검토해야 한다.</li>
+<li>채점: 서론 2 / 본론 2 / 결론 2 (결론에 "학습자 중심" 빠지면 감점)</li>
+</ul>
+<p><strong>(4)</strong> 생략 가능한 것: K-MOOC 연계 운영 / 교수의 논문 작성·데이터 분석·실험·이미지 생성 등 AI 개입 사례 / "몇몇 단대와 학과가 이견을 제시했다"는 구체 서술 / "많은 대학이 함께 풀어야 할 과제" 같은 부연. 판단 기준은 <strong>"이 문장이 없어도 글의 주장을 이해할 수 있는가?"</strong>이며, 구체적 수치·사례·인용·배경 설명은 세부 정보에 해당한다.</p>
+<ul>
+<li>채점: 세부 정보 2개(2) / 판단 기준(2)</li>
+</ul>
+<p><strong>(5) 모범 요약문</strong></p>
+<blockquote>
+<p>우리 대학은 급변하는 산업 수요에 대응하고 학습자의 AI 역량을 키우기 위해 2026학년도 교육과정에서 AI 교과목을 신설·개편하여 AX 마이크로디그리를 편성하기로 했다. AI 교육은 이제 필수가 되었지만 과제의 AI 의존과 표절 같은 문제도 함께 커지고 있다. 그런데 개편 과정에서 대학 본부와 학과 사이의 소통이 부족해 혼선이 생겼고, 학습자를 고려하지 않은 개편은 결국 학생의 피해로 이어진다. 따라서 각 학과는 학습자 중심으로 교과목을 개발하고, 대학 본부는 학과의 의견을 수렴하며 행·재정 지원을 적극 검토해야 한다.</p>
+</blockquote>
+<ul>
+<li>채점 (10점)</li>
+<li>핵심 내용 포함 (5): 개편 목적(1) / AI 교육 필수·AI 의존 문제(1) / 소통 부족·혼선(1) / 학생 피해 → 학습자 고려(1) / 학과·본부의 역할(1)</li>
+<li>자신의 언어로 재구성, 원문 문장 그대로 베끼지 않음 (2)</li>
+<li>간결성·논리적 연결어(그런데, 따라서) 사용 (2)</li>
+<li>원문 의미 왜곡 없음 — 예: "AI 교육은 필요 없다"처럼 쓰면 0점 처리 (1)</li>
+</ul>
+<blockquote>
+<p><strong>변형 대비</strong>: 교재 예시 최재천 「21세기 경쟁력은 통섭에서 나온다」가 나오면 → "우리 시대는 경계가 무너지는 혼화의 시대이며, 복잡한 사회 문제는 다양한 분야의 협력을 통해 해결해야 한다. 산타페연구소와 명예교우회는 통합적 사고를 실천하는 기관으로, 생물학 역시 통합적 접근으로 진화하고 있다. 21세기 경쟁력은 전문성보다 통섭에서 비롯되며, 이는 선택이 아닌 필수이다." (생략: 1984년 설립, 콰인·휴벌·촘스키 등 인명, 통합생물학과·시스템생물학 등)</p>
+<p><strong>처음 보는 글이 나오면</strong>: 6단계 순서대로 — ① 구조(서·본·결) ② 단락별 중심 문장·키워드 ③ 세부 정보·예시 표시 후 삭제 ④ 자기 문장으로 재구성(연결어로 잇기) ⑤ (AI 비교) ⑥ 점검 3포인트(빠짐없이? 간결·논리? 왜곡 없음?). 답안에 이 과정을 간단히 드러내면 부분점수에 유리.</p>
+</blockquote></div></details></article>
+<article class="q" id="q2"><header><span class="no">2</span><h2>출처 표기 · 인용 · 참고문헌</h2><span class="pts">30점</span></header>
+<div class="body"><p>(1) 주석(각주·내주)과 참고문헌의 차이를 <strong>위치, 역할, 쪽수 표기, 정렬</strong> 측면에서 비교하고, 두 가지 사이의 원칙 하나를 쓰시오. (6점)</p>
+<p>(2) 다음 자료를 강의에서 배운 <strong>각주(외주) 양식</strong>에 맞게 고쳐 쓰시오. 문장부호(『 』, 「 」, &lt; &gt;, " ")에 유의할 것. (10점)</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>기호</th>
+<th>자료 정보 (순서 뒤섞임)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>㉠</td>
+<td>책 / 궁리 / 인간과 동물 / 2007 / 최재천 / 인용: 138쪽</td>
+</tr>
+<tr>
+<td>㉡</td>
+<td>번역서 / 그린비 / 2008 / 열하일기 / 박지원 / 옮긴이: 고미숙 외 / 인용: 72-73쪽</td>
+</tr>
+<tr>
+<td>㉢</td>
+<td>학술 논문 / 수사학 제13집 / 한국수사학회 / 묘비명에 대한 수사학적 소고 / 2010 / 하병학·문정희 / 인용: 184쪽</td>
+</tr>
+<tr>
+<td>㉣</td>
+<td>서양서 / University of Chicago Press / Chicago / The Essential Tension / Thomas S. Kuhn / 1977 / 인용: p.129</td>
+</tr>
+<tr>
+<td>㉤</td>
+<td>종이 신문 / 한겨레 / 학교폭력 왕따 논란 / 2014.07.15. / 제23면</td>
+</tr>
+<tr>
+<td>㉥</td>
+<td>인터넷 기사 / 경향신문 / 필수노동자 / 작성일 2020.08.29. / https://news... / 접속일 2020.08.29</td>
+</tr>
+</tbody>
+</table></div>
+<p>(3) 위 ㉠~㉥에 다음 ㉦을 더해 보고서 끝의 <strong>참고문헌 목록</strong>을 올바른 순서로 작성하고, 적용한 <strong>참고문헌 작성 규칙 4가지</strong>를 쓰시오. (8점)</p>
+<ul>
+<li>㉦ 최재천 / 통섭의 식탁 / 명진출판 / 2011</li>
+</ul>
+<p>(4) 인용 방식 네 가지(직접·간접·요약·재인용)를 각각 설명하고, 재인용의 올바른 표기 예를 쓰시오. (4점)</p>
+<p>(5) 다음 표기에서 잘못된 점을 찾아 고치시오. (2점)</p>
+<ul>
+<li>(가) 최재천, 「인간과 동물」, 궁리, 2007.</li>
+<li>(나) 직접 인용을 하면서 원문 문장의 맞춤법이 틀린 부분을 바로잡아 큰따옴표 안에 옮겨 적었다.</li>
+</ul></div>
+<details class="ans"><summary>모범답안 · 채점 포인트</summary><div class="body"><p><strong>(1)</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>주석</th>
+<th>참고문헌</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>위치</td>
+<td>페이지 하단(각주)·글 끝(미주)·본문 괄호(내주)</td>
+<td>보고서 맨 마지막</td>
+</tr>
+<tr>
+<td>역할</td>
+<td>인용한 바로 그 아이디어·문장의 구체적 출처 명시</td>
+<td>작성 시 참고한 모든 문헌의 종합 목록</td>
+</tr>
+<tr>
+<td>쪽수</td>
+<td>인용한 쪽수를 반드시 정밀하게 기재</td>
+<td>전체 서지정보 종합 기재</td>
+</tr>
+<tr>
+<td>정렬</td>
+<td>인용 순서(번호)</td>
+<td>가나다 / ABC 순</td>
+</tr>
+</tbody>
+</table></div>
+<p>원칙: <strong>주석에 나온 문헌은 참고문헌에 100% 포함</strong>된다(본문 인용과 참고문헌 목록은 정확히 일치해야 한다).</p>
+<ul>
+<li>채점: 4개 측면 각 1점 + 원칙 2점</li>
+</ul>
+<p><strong>(2)</strong></p>
+<ul>
+<li>㉠ 최재천, 『인간과 동물』, 궁리, 2007, 138쪽.</li>
+<li>㉡ 박지원, 『열하일기』, 고미숙 외 옮김, 그린비, 2008, 72-73쪽.</li>
+<li>㉢ 하병학·문정희, 「묘비명에 대한 수사학적 소고」, 『수사학』 제13집, 한국수사학회, 2010, 184쪽.</li>
+<li>㉣ Thomas S. Kuhn, <em>The Essential Tension</em>, Chicago: University of Chicago Press, 1977, p.129.</li>
+<li>㉤ "학교폭력 왕따 논란", &lt;한겨레&gt;, 2014.07.15., 제23면.</li>
+<li>㉥ "필수노동자", &lt;경향신문&gt;, 2020.08.29., https://news... (접속일: 2020.08.29)</li>
+<li>채점: ㉠㉡㉢ 각 2점, ㉣㉤㉥ 각 1점+문장부호 정확성 1점. 흔한 감점 — 책 제목에 「 」 사용, 논문 제목에 『 』 사용, 번역서에 옮긴이 누락, 인터넷 자료에 접속일 누락, 쪽수 누락</li>
+</ul>
+<p><strong>(3) 참고문헌 목록</strong></p>
+<p>국문(가나다순) → 영문(알파벳순)</p>
+<ul>
+<li>박지원, 『열하일기』, 고미숙 외 옮김, 그린비, 2008.</li>
+<li>최재천, 『인간과 동물』, 궁리, 2007.</li>
+<li>---, 『통섭의 식탁』, 명진출판, 2011.</li>
+<li>"필수노동자", &lt;경향신문&gt;, 2020.08.29., https://news... (접속일: 2020.08.29)</li>
+<li>하병학·문정희, 「묘비명에 대한 수사학적 소고」, 『수사학』 제13집, 한국수사학회, 2010.</li>
+<li>"학교폭력 왕따 논란", &lt;한겨레&gt;, 2014.07.15., 제23면.</li>
+<li>Kuhn, Thomas S., <em>The Essential Tension</em>, Chicago: University of Chicago Press, 1977.</li>
+</ul>
+<p>적용한 규칙</p>
+<ol>
+<li>주석(각주·내주)에 한 번이라도 나온 문헌은 예외 없이 모두 포함한다.</li>
+<li>국문 문헌을 가나다순으로 먼저, 영문·외국 문헌을 알파벳순으로 뒤에 배열한다.</li>
+<li>동일 저자의 문헌은 출판연도 순으로 정리하고, 두 번째부터 저자명 생략 부호(---)를 쓸 수 있다. (최재천 2007 → 2011)</li>
+<li>
+<p>각 항목 첫 줄을 내어쓰기(Hanging Indent)하여 저자명이 드러나게 한다.</p>
+</li>
+<li>
+<p>채점: 국문→영문 순서(2) / 가나다 순서(1) / 동일 저자 연도순·--- (2) / 규칙 4가지 서술(3)</p>
+</li>
+<li>참고: 참고문헌은 "전체 서지정보"이므로 인용 쪽수는 빼도 된다(주석과의 차이). 저자 없는 기사는 제목 첫 글자로 배열하고, 서양 저자는 성(Kuhn)으로 정렬하는 것이 일반적 관행이다 — 강의자료에 명시된 규칙은 아니므로 답안에서는 4가지 규칙 위주로 쓰면 된다.</li>
+<li>Ch11 저자–연도 양식으로 쓰라고 하면: 김수환(2025), 던우디 다항식, 자유사. / 이은정(2024), 청년 고용 구조 변화 분석, 한국 사회연구, 12(2), pp. 45–67. / 통계청(2025), 청년 고용 동향, https://www.kostat.go.kr(2025.12.21.).</li>
+</ol>
+<p><strong>(4)</strong></p>
+<ul>
+<li>직접 인용: 원문 문장을 그대로 옮기는 방식. 인용 부호(" ")로 구분하고 저자명·연도·쪽수를 밝힌다. 짧으면 큰따옴표, 3줄 이상이면 별도 단락으로 분리해 들여쓴다.</li>
+<li>간접 인용: 원문의 핵심을 자신의 표현으로 재구성. 따옴표는 쓰지 않되 출처는 반드시 밝힌다. 가장 권장되는 방식이며, 단순 단어 교체는 표절이다.</li>
+<li>요약 인용: 긴 내용을 핵심 논지 위주로 간결하게 정리해 제시하며, 출처를 밝힌다.</li>
+<li>재인용: 원자료를 직접 확인하지 못해 다른 문헌을 통해 인용하는 방식. 불가피할 때만 쓰고, 원저자와 실제로 참고한 문헌을 함께 표기한다.</li>
+<li>예: 김영수(2020)는 청년 고용 구조가 급격히 변화하고 있음을 지적하였다(김수환, 2023에서 재인용).</li>
+<li>채점: 각 0.5점 + 재인용 예시 2점</li>
+</ul>
+<p><strong>(5)</strong></p>
+<ul>
+<li>(가) 책 제목은 겹낫표 『 』를 써야 한다 → 최재천, 『인간과 동물』, 궁리, 2007. (「 」는 논문·사전 항목)</li>
+<li>(나) 직접 인용은 원문의 단어 하나, 맞춤법 오류까지 그대로 유지해야 한다.</li>
+</ul></div></details></article>
+<article class="q" id="q3"><header><span class="no">3</span><h2>논리적 오류</h2><span class="pts">10점</span></header>
+<div class="body"><p>다음 주장에 포함된 논리적 오류의 이름을 쓰고, 그 이유를 설명하시오.</p>
+<ol>
+<li>"그는 정치인이니까 거짓말을 하고 있을 거야."</li>
+<li>"나는 두 번이나 채식 식당에 갔는데 음식이 맛이 없었어. 채식은 다 별로야."</li>
+<li>"요즘 청소년 범죄가 늘어난 건 스마트폰 사용이 많아졌기 때문이다."</li>
+<li>"이 정책에 찬성하지 않으면, 당신은 국가를 위협하는 사람이다."</li>
+<li>"유명 배우가 이 제품을 추천했으니 분명 효과가 있을 거야."</li>
+<li>"이 제안에 동의하지 않으면, 앞으로 프로젝트에서 당신을 배제하겠다."</li>
+<li>"제가 이번 발표에서 좋은 점수를 받지 못하면 장학금을 잃게 돼요. 그러니 제 발표를 높게 평가해 주세요."</li>
+</ol></div>
+<details class="ans"><summary>모범답안 · 채점 포인트</summary><div class="body"><ol>
+<li><strong>인신공격의 오류</strong> — 주장의 내용이 아니라 '정치인'이라는 신분을 근거로 거짓이라고 판단했다. 주장의 타당성은 사람과 별개로 내용으로 평가해야 한다.</li>
+<li><strong>성급한 일반화의 오류</strong> — 두 번의 경험만으로 채식 전체를 판단했다. 일반화에는 충분한 사례와 객관적 근거가 필요하다.</li>
+<li><strong>잘못된 인과 관계의 오류</strong> — 두 현상이 함께 늘었다는 연관성만으로 인과를 단정했고, 가정환경·사회적 요인 같은 제3의 요인을 무시했다.</li>
+<li><strong>흑백 논리의 오류</strong> — 찬성/국가 위협이라는 두 극단만 제시하고 중립·부분 찬성 등 다른 선택지를 무시했다.</li>
+<li><strong>권위에 호소하는 오류</strong> — 제품 효과와 무관한(비전문 분야) 유명인의 추천만으로 효과를 정당화했다.</li>
+<li><strong>힘에 호소하는 오류</strong> — 제안의 타당성을 증명하지 않고 '배제'라는 위협으로 동의를 강요했다.</li>
+<li><strong>동정에 호소하는 오류</strong> — 발표의 질이 아니라 장학금을 잃는 딱한 처지를 근거로 평가를 요구했다.</li>
+</ol></div></details></article>
+<article class="q" id="q4"><header><span class="no">4</span><h2>보고서</h2><span class="pts">10점</span></header>
+<div class="body"><p>(1) 보고서의 일반적 형식(구성 요소)을 순서대로 쓰시오. (3점)</p>
+<p>(2) 보고서의 내용적 요건 네 가지를 쓰고 각각 설명하시오. (4점)</p>
+<p>(3) 다음 문장을 보고서에 맞는 학술적 문체로 고치시오. (3점)</p>
+<ul>
+<li>"나는 청년 실업 문제가 심각하다고 생각한다."</li>
+<li>"요즘 학생들은 AI에 너무 의존한다."</li>
+<li>"청년 구직 기간이 많이 늘었다."</li>
+</ul></div>
+<details class="ans"><summary>모범답안 · 채점 포인트</summary><div class="body"><p><strong>(1)</strong> 표지 → 목차 → 서론 → 본론 → 결론 → 참고 문헌 → 부록</p>
+<p><strong>(2)</strong></p>
+<ul>
+<li>독창성: 같은 주제라도 작성자의 고유한 관점·해석을 담아야 하며, 기존 자료의 단순 요약·나열에 머물면 안 된다.</li>
+<li>정확성: 실험 결과·통계·인용 등은 사실에 근거하고 출처와 함께 제시해야 하며, 맞춤법·용어도 정확해야 한다.</li>
+<li>객관성: 개인적 감정과 편향을 배제하고, 수치·사례·연구 결과 같은 검증 가능한 근거로 주장을 뒷받침해야 한다.</li>
+<li>체계성: 서론–본론–결론이 명확히 구분되고, 주장과 근거·분석과 결론이 논리적으로 연결되어야 한다(결론에서 새 데이터 제시 X).</li>
+</ul>
+<p><strong>(3)</strong></p>
+<ul>
+<li>"본 보고서는 청년 실업 문제가 심각한 수준이라고 판단하였다."</li>
+<li>"최근 연구 결과에 따르면 학생들의 AI 의존도가 높은 것으로 나타났다(출처)."</li>
+<li>"청년층의 구직 기간은 평균 ○○개월로 전년 대비 약 ○○% 증가하였다(출처)."</li>
+<li>채점: 주관 표현 → '본 보고서는', 막연한 일반화 → '연구 결과에 따르면', 모호한 양 → 구체적 수치</li>
+</ul></div></details></article>
+<article class="q" id="q5"><header><span class="no">5</span><h2>시사적 글쓰기</h2><span class="pts">10점</span></header>
+<div class="body"><p>(1) 신문 기사와 비판적 에세이를 핵심 특성과 구조 측면에서 비교하시오. (4점)</p>
+<p>(2) 신문 기사의 구조 4요소(제목·리드·본문·마무리)의 작성 원칙을 각각 쓰시오. (4점)</p>
+<p>(3) 가짜 뉴스의 개념과, 기사를 검증하는 방법을 쓰시오. (2점)</p></div>
+<details class="ans"><summary>모범답안 · 채점 포인트</summary><div class="body"><p><strong>(1)</strong> 신문 기사는 사회의 사건·현상을 신속·정확하게 전달하는 글로 <strong>사실성·객관성</strong>이 핵심이며, 육하원칙과 역피라미드 구조에 따라 <strong>제목→리드→본문→마무리</strong>로 구성된다. 비판적 에세이는 사실을 넘어 현안을 분석·평가하고 자신의 <strong>관점</strong>을 <strong>근거와 논리</strong>로 제시하는 글로, <strong>서론→본론→결론</strong>(문제 제기→분석·평가→입장 제시)으로 구성된다. 둘 다 비판적 사고와 논리적 표현력을 기른다.</p>
+<p><strong>(2)</strong></p>
+<ul>
+<li>제목: 핵심을 짧게 압축, 과장·감정 표현 배제, 숫자·수치 활용 (예: '부산 해변, 일회용 컵 폐기물 30% 증가')</li>
+<li>리드: 첫 문단에서 육하원칙으로 핵심 요약, 수식어·감정 배제</li>
+<li>본문: 역피라미드(중요 사실 먼저), 여러 이해관계자 의견 인용으로 균형, 수치·자료로 신뢰성, 맥락 설명</li>
+<li>마무리: 의미 정리·향후 전망, 기자의 주관적 의견 배제</li>
+</ul>
+<p><strong>(3)</strong> 가짜 뉴스는 사실처럼 보이지만 누군가 속이거나 이익을 얻으려고 의도적으로 조작·왜곡한 정보다(단순 실수·오보와 구별). 검증 방법: 출처·발표 기관 확인, 공식 자료·논문과 대조, 전문가 의견 확인, 사실과 주장(전망) 구별.</p></div></details></article>
+<article class="q" id="q6"><header><span class="no">6</span><h2>감상문</h2><span class="pts">10점</span></header>
+<div class="body"><p>(1) 감상문의 요건 다섯 가지를 쓰고 설명하시오. (5점)</p>
+<p>(2) 감상문의 기본 구조(서론·본론·결론)에서 각 부분이 해야 할 일을 쓰시오. (3점)</p>
+<p>(3) 감상문 작성에 AI를 활용할 때 유의점을 쓰시오. (2점)</p></div>
+<details class="ans"><summary>모범답안 · 채점 포인트</summary><div class="body"><p><strong>(1)</strong></p>
+<ol>
+<li>명확한 중심 관점 — 작품을 바라보는 글쓴이만의 해석의 틀을 세우고 글 전체가 그것을 관통해야 한다.</li>
+<li>구체적이고 생생한 표현 — "감동적이었다" 대신 장면·대사·인물 행동 등 구체적 근거로 감정을 전달한다.</li>
+<li>비판적 해석과 자기 성찰 — 작품 속 가치·모순과 현실의 관련성을 읽고 자신의 경험을 되돌아본다.</li>
+<li>독창성 — 줄거리 요약이나 천편일률적 내용이 아닌, 내가 주목한 장면과 나만의 언어로 쓴다.</li>
+<li>공감대 형성 — 인상적 장면·질문으로 시작하고 사회 이슈와 연결하며, 짧고 명료하게 써서 독자와 소통한다.</li>
+</ol>
+<p><strong>(2)</strong></p>
+<ul>
+<li>서론: 작품 기본 정보를 짧게 소개하고 선택 동기와 감상의 방향(문제 제기)을 제시한다. 줄거리 요약이 아니라 '관심의 출발점'.</li>
+<li>본론: 요약보다 해석, 감정보다 근거. 작품의 세부 장면을 근거로 "왜 그렇게 느꼈는가"를 쓴다.</li>
+<li>결론: 서론의 질문으로 돌아가 핵심을 정리하고, 작품을 통해 얻은 깨달음과 태도 변화를 독자에게 확장한다.</li>
+</ul>
+<p><strong>(3)</strong> 초고는 스스로 써야 하며 AI 문장을 그대로 옮기면 표절이다. AI는 구조 반복·일반적 요약·정보 누락·거짓 생성의 한계가 있으므로 검증해야 하고, 피드백은 자신의 어휘와 문체로 다시 조정한다. AI의 아이디어·정보를 활용했다면 "AI 도구의 도움을 받아 배경 자료를 정리하였다"처럼 출처를 밝힌다. AI는 협업적 도구일 뿐이다.</p></div></details></article>
+<p class="note">배점은 "요약·참고문헌이 가장 크다"는 정보로 정한 추정치입니다. 자료: 교재 Ch6·Ch8·Ch9·Ch11, 연구윤리 강의자료. 2번의 『통섭의 식탁』은 연습용으로 추가한 항목입니다.</p>
+</div>
+<div id="v-summary" hidden>
+<div class="toc"><button type="button" data-go="s1" class="hot">1. 요약하기 (Ch6)</button><button type="button" data-go="s2" class="hot">2. 출처 표기 · 인용 · 참고문헌 (연구윤리 PPT + Ch11)</button><button type="button" data-go="s3" class="">3. 논리적 오류 (Ch6)</button><button type="button" data-go="s4" class="">4. 시사적 글쓰기 (Ch8)</button><button type="button" data-go="s5" class="">5. 감상문 — 비평적 글쓰기 (Ch9)</button><button type="button" data-go="s6" class="">6. 보고서 (Ch11)</button></div>
+<section class="sum hot" id="s1"><h2>1. 요약하기 (Ch6)<span class=must>무조건 출제</span></h2><h3>1) 개념</h3>
+<ul>
+<li>요약하기 = <strong>글이나 말의 핵심 내용을 간결하게 재구성하는 사고 활동</strong>.</li>
+<li><strong>단순히 문장을 줄이는 기술이 아니다.</strong> 전체 내용을 정확히 이해 → 중심 아이디어 파악 → 불필요한 세부사항 제거 → 핵심만 <strong>자신의 언어로</strong> 표현하는 과정.</li>
+<li>문해력과 사고력을 동시에 요구. 학문적 글쓰기·발표 준비·보고서 작성에 필수.</li>
+<li>주의: <strong>원문의 의미를 왜곡하지 않을 것.</strong></li>
+</ul>
+<h3>2) 요약의 목적 (3가지)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>목적</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td><strong>핵심 정보 파악과 정리</strong></td>
+<td>중심 아이디어 추출 → 빠르고 정확한 이해, 독해력 향상. 남의 주장을 먼저 요약한 뒤 비판을 덧붙이면 글을 효율적으로 구성. "핵심을 정리하는 능력 = 사고의 구조를 세우는 능력"</td>
+</tr>
+<tr>
+<td>②</td>
+<td><strong>표현력과 글쓰기 능력 향상</strong></td>
+<td>자신의 언어로 재구성 → 표현력·문장 구성 능력. 중심 논지를 명확히 하는 훈련 = 설득력 있는 글의 기본 조건</td>
+</tr>
+<tr>
+<td>③</td>
+<td><strong>비판적 사고와 정보 선별 능력 강화</strong></td>
+<td>어떤 정보가 중요한지 <strong>판단</strong>하는 과정. 주장–근거 관계 파악, 불필요·왜곡된 정보 걸러내기</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3) 요약하기의 실제 — 6단계 (순서 그대로 암기)</h3>
+<ol>
+<li><strong>글의 전체 구조 파악하기</strong></li>
+<li>서론(주제 제시·방향 안내) / 본론(주장 전개·근거 제시) / 결론(정리·메시지 전달)</li>
+<li>전체를 빠르게 훑어 주제·목적 파악 → 문단별 중심 문장 찾기</li>
+<li>문단 간 연결 관계 파악: <strong>원인–결과, 비교–대조, 문제–해결</strong></li>
+<li>개요를 떠올리는 것이 도움(개요 = 구조 파악의 기본 틀)</li>
+<li>구조 이해 = 무엇을 중심으로 삼고 무엇을 생략할지의 <strong>판단 기준</strong></li>
+<li><strong>중심 문장과 핵심 내용 찾기</strong></li>
+<li>중심 문장 = 문단의 주제를 가장 잘 드러내는 문장. 주로 <strong>첫 문장이나 마지막 문장</strong>, 그러나 위치보다 <strong>의미와 역할</strong>이 중요</li>
+<li>반복·강조되는 내용, 글쓴이의 <strong>주장·결론·정의·요약 표현</strong>에 주목</li>
+<li>어려우면 <strong>핵심 단어</strong>(단락 전체를 포괄하는 단어)를 찾고 그것으로 스스로 문장을 만든다</li>
+<li><strong>세부 정보와 예시 구분하기</strong></li>
+<li>세부 정보 = 구체적 <strong>수치, 사례, 인용, 배경 설명</strong> → 생략하거나 간단히</li>
+<li>예시는 이해를 돕는 도구 → 반드시 포함할 필요 없음. 단, 예시가 없으면 의미가 모호해지면 간략히 언급</li>
+<li>판단 질문: <strong>"이 문장이 없어도 글의 주장을 이해할 수 있는가?"</strong></li>
+<li><strong>자신의 언어로 재구성하기</strong></li>
+<li>복사·단순 축약이 아님. 완전히 이해한 뒤 <strong>문장 구조·어휘를 바꾸어</strong> 표현</li>
+<li>불필요한 반복·장황한 표현은 과감히 줄임</li>
+<li>글쓴이의 의도·논지를 정확히 반영(왜곡 금지)</li>
+<li><strong>AI를 활용한 요약하기</strong></li>
+<li>장점: 속도·효율성, 핵심 문장·키워드 식별, 다양한 형식(PDF·기사·보고서·강의록), 맞춤형 길이, 다국어, 공유·협업 용이</li>
+<li>단점: <strong>정보의 오류, 자의적 해석</strong> 가능 → 맹신 금지, <strong>반드시 자신이 쓴 요약문과 비교</strong></li>
+<li><strong>요약문 비교 점검하기</strong></li>
+<li>AI 요약문과 자기 요약문의 공통점·차이점 → 어느 쪽이 더 간결하고 핵심적인가 비교</li>
+<li>점검 포인트 3가지 ★<ul>
+<li>핵심 내용이 빠짐없이 담겼는가?</li>
+<li>표현이 간결하고 논리적인가?</li>
+<li>원문의 의미를 왜곡하지 않았는가?</li>
+</ul>
+</li>
+<li>추가로: 문장 간 연결(연결어)·논리 흐름, 문법·맞춤법·어색한 표현</li>
+</ol>
+<blockquote>
+<p>보조 도구: <strong>단락별 [키워드 → 문장 만들기] 표</strong> → 서론/본론/결론으로 <strong>통합하기</strong> → 주제 찾기 → 비교하기 → 완성하기</p>
+</blockquote>
+<h3>4) 교재 예시 — 최재천 「21세기 경쟁력은 통섭에서 나온다」</h3>
+<ul>
+<li>구조: 서론(혼화의 시대) / 본론(복잡계 문제는 한 분야로 해결 불가 · 산타페연구소·명예교우회 · 생물학의 통합적 진화) / 결론(21세기 경쟁력은 통섭, 선택 아닌 필수)</li>
+<li>중심 문장: "우리 시대를 혼화의 시대라고 규정한다." / "혼화의 시대에 등장하는 사회현상들은 거의 대부분 복잡계 수준의 문제들이다." / "통섭은 이제 선택사항이 아니다. 새로운 문명의 원동력이다."</li>
+<li>생략할 세부 정보: 산타페연구소 설립연도(1984)·연구주제, 명예교우회 참여 학자(콰인·휴벌·촘스키), 통합생물학과·시스템생물학 등 변화 과정</li>
+<li><strong>최종 요약문</strong>: "우리 시대는 경계가 무너지는 혼화의 시대이며, 복잡한 사회 문제는 다양한 분야의 협력을 통해 해결해야 한다. 산타페연구소와 명예교우회는 통합적 사고를 실천하는 기관으로, 생물학 역시 통합적 접근으로 진화하고 있다. 21세기 경쟁력은 전문성보다 통섭에서 비롯되며, 이는 선택이 아닌 필수이다."</li>
+</ul>
+<h3>5) 교재 연습문제 — 「AI 교과목 학습자 중심으로 개편해야」 (동의대신문) → 출제 1순위</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>단락</th>
+<th>키워드</th>
+<th>핵심 문장</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 (서론)</td>
+<td>AX 마이크로디그리, 산업 수요</td>
+<td>대학이 2026학년도 교육과정 개편에서 AI 교과목을 신설·개편해 AX 마이크로디그리를 편성한다(전공 위주 한계 극복, AI 역량 강화, 산업 수요 대응).</td>
+</tr>
+<tr>
+<td>2 (본론①)</td>
+<td>AI 교육 필수, AI 의존·표절</td>
+<td>AI 교육은 이제 필수지만, 연구·과제에서 AI 의존이 커져 창의성 상실과 AI 표절 문제가 대두된다.</td>
+</tr>
+<tr>
+<td>3 (본론②)</td>
+<td>소통 부족, 학생 피해</td>
+<td>개편 과정에서 본부–학과 간 소통이 원활하지 않아 혼선이 빚어졌고, 문제를 고려하지 않으면 피해는 학생이 받으므로 학습자를 고려해야 한다.</td>
+</tr>
+<tr>
+<td>4 (결론)</td>
+<td>학습자 중심, 행·재정 지원</td>
+<td>학과는 학습자 중심으로 개발하고, 본부는 의견 수렴과 행·재정 지원을 적극 검토해야 한다.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>세부 정보(생략): 2026학년도라는 시점의 반복, K-MOOC 연계, 교수의 논문 작성·데이터 분석·이미지 생성 등 AI 개입 사례, "몇몇 단대와 학과의 이견" 같은 구체 서술</li>
+<li><strong>모범 요약문</strong>: "우리 대학은 급변하는 산업 수요에 대응하고 학습자의 AI 역량을 키우기 위해 2026학년도 교육과정에서 AI 교과목을 신설·개편하여 AX 마이크로디그리를 편성하기로 했다. AI 교육은 이제 필수가 되었지만 과제의 AI 의존과 표절 같은 문제도 함께 커지고 있다. 그런데 개편 과정에서 대학 본부와 학과 사이의 소통이 부족해 혼선이 생겼고, 학습자를 고려하지 않은 개편은 결국 학생의 피해로 이어진다. 따라서 각 학과는 학습자 중심으로 교과목을 개발하고, 대학 본부는 학과의 의견을 수렴하며 행·재정 지원을 적극 검토해야 한다."</li>
+<li>한 문장 주제: <strong>AI 교과목 개편은 학습자 중심으로 이루어져야 한다.</strong> (제목이 곧 주제)</li>
+</ul></section>
+<section class="sum hot" id="s2"><h2>2. 출처 표기 · 인용 · 참고문헌 (연구윤리 PPT + Ch11)<span class=must>무조건 출제</span></h2><h3>1) 출처를 밝혀야 하는 이유 (3가지)</h3>
+<ol>
+<li><strong>주장의 신뢰성 확보</strong> — 검증된 객관적 자료·근거에서 출발함을 증명</li>
+<li><strong>지적 저작권 존중</strong> — 타인의 지적 노동 성과를 인정, 남용·표절 방지</li>
+<li><strong>후속 연구자(독자)를 위한 정보 제공</strong> — 독자가 자료를 직접 추적·검증할 통로</li>
+</ol>
+<h3>2) 주석 vs 참고문헌 ★</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>주석 (Footnotes / In-text)</th>
+<th>참고문헌 (References)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>위치</td>
+<td>페이지 하단 / 본문</td>
+<td><strong>보고서 맨 마지막</strong></td>
+</tr>
+<tr>
+<td>역할</td>
+<td>인용한 <strong>바로 그</strong> 아이디어·문장의 구체적 출처</td>
+<td>작성 시 참고한 <strong>모든 문헌의 종합 목록</strong></td>
+</tr>
+<tr>
+<td>특징</td>
+<td><strong>인용한 쪽수(p. / 쪽)를 반드시 정밀하게</strong></td>
+<td><strong>가나다 / ABC 순 정렬</strong>, 전체 서지정보</td>
+</tr>
+<tr>
+<td>종류·원칙</td>
+<td><strong>외주</strong>(각주·미주), <strong>내주</strong>(본문 괄호)</td>
+<td><strong>주석에 나온 문헌은 참고문헌에 100% 포함</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3>3) 매체별 표기 양식 (주석·각주 방식 — PPT) ★★</h3>
+<p>문장부호 암기 포인트: 책 제목 <strong>『 』</strong>, 논문·사전 항목 <strong>「 」</strong>, 신문·매체명 <strong>&lt; &gt;</strong>, 기사 제목 <strong>" "</strong>, 서양 논문 제목 <strong>" "</strong>, 서양 책·학술지 <strong>이탤릭</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>양식</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>동양서(단행본)</td>
+<td>글쓴이, 『책이름』, 출판사, 출판연도, 인용한 쪽수.</td>
+<td>최재천, 『인간과 동물』, 궁리, 2007, 138쪽.</td>
+</tr>
+<tr>
+<td>서양서</td>
+<td>Author, <em>Title</em>, City: Publisher, Year, p.XX.</td>
+<td>Thomas S. Kuhn, <em>The Essential Tension</em>, Chicago: University of Chicago Press, 1977, p.129.</td>
+</tr>
+<tr>
+<td>번역서</td>
+<td>글쓴이, 『책이름』, <strong>옮긴이</strong>, 출판사, 출판연도, 인용한 쪽수.</td>
+<td>박지원, 『열하일기』, 고미숙 외 옮김, 그린비, 2008, 72-73쪽.</td>
+</tr>
+<tr>
+<td>동양 논문</td>
+<td>글쓴이, 「논문제목」, 『학술지명』 제○권, 발행기관, 출판연도, 인용한 쪽수.</td>
+<td>하병학·문정희, 「묘비명에 대한 수사학적 소고」, 『수사학』 제13집, 한국수사학회, 2010, 184쪽.</td>
+</tr>
+<tr>
+<td>서양 논문</td>
+<td>Author, "Article Title", <em>Journal Title</em>, vol.○, Year, p.XX.</td>
+<td>Tony Becher, "Disciplinary Discourse", <em>Studies of Higher Education</em>, vol.12, 1987, p.261.</td>
+</tr>
+<tr>
+<td>종이 신문</td>
+<td>"기사제목", &lt;신문이름&gt;, 발간일자, 게재면수.</td>
+<td>"학교폭력 왕따 논란", &lt;한겨레&gt;, 2014.07.15., 제23면.</td>
+</tr>
+<tr>
+<td>인터넷 기사</td>
+<td>"기사제목", &lt;매체명&gt;, 작성일, URL (접속일자).</td>
+<td>"필수노동자", &lt;경향신문&gt;, 2020.08.29., https://news... (접속일: 2020.08.29)</td>
+</tr>
+<tr>
+<td>백과사전</td>
+<td>「항목이름」, 사전이름, 출판사, 출판연도.</td>
+<td>「노래(소리)」, 한국문화상징사전, 동아출판사, 1985.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4) 본문 내 간략 표기 (내주 방식)</h3>
+<ul>
+<li><strong>숫자 방식 (IEEE/의학)</strong>: 본문에 [1], [2] 번호 → 참고문헌을 <strong>번호 순서대로</strong> 나열. 예: "직장 내 괴롭힘이 흔히 발생하기도 한다[6]… 회복탄력성에 관한 연구[11, 12]에 의하면…"</li>
+<li><strong>(저자, 연도: 쪽수) 방식 (이공계·사회과학)</strong>: 각주 없이 인용 직후 괄호. 완전한 서지사항은 끝의 참고문헌에. 예: "이해경 외(1998), 설동훈(1999)… 강신항(1991: 178)에서는…"</li>
+</ul>
+<h3>5) Ch11 보고서 교재 양식 (저자–연도 방식) — 위 PPT 양식과 함께 알아둘 것</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>본문 인용</th>
+<th>참고문헌 표기</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>단행본</td>
+<td>(저자, 발행 연도, 쪽수)</td>
+<td>저자(발행 연도), 책 제목, 출판사.</td>
+<td>본문: (김수환, 2025, p. 42) / 참고: 김수환(2025), 던우디 다항식, 자유사.</td>
+</tr>
+<tr>
+<td>학술 논문</td>
+<td>(저자, 발행 연도)</td>
+<td>저자(발행 연도), 논문 제목, 학술지명, 권(호), 쪽수.</td>
+<td>본문: (이은정, 2024) / 참고: 이은정(2024), 청년 고용 구조 변화 분석, 한국 사회연구, 12(2), pp. 45–67.</td>
+</tr>
+<tr>
+<td>인터넷 자료</td>
+<td>(기관이나 저자, 발행 연도)</td>
+<td>기관 및 저자(발행 연도), 자료 제목, URL(검색일).</td>
+<td>본문: (통계청, 2025) / 참고: 통계청(2025), 청년 고용 동향, https://www.kostat.go.kr(2025.12.21.).</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>차이 정리: PPT 각주 방식은 <strong>연도가 뒤쪽</strong>, 쪽수 포함 / 교재 저자–연도 방식은 <strong>저자 바로 뒤 (연도)</strong>. 시험에서 어느 양식을 쓰라고 하는지 먼저 확인하고, <strong>한 보고서 안에서는 한 양식으로 일관</strong>되게.</p>
+</blockquote>
+<h3>6) 참고문헌 목록 작성 규칙 4가지 ★</h3>
+<ol>
+<li><strong>주석 문헌의 100% 반영</strong> — 주석·내주에 한 번이라도 나온 출처는 예외 없이 포함</li>
+<li><strong>정렬 기준 준수</strong> — <strong>국문(가나다순) 먼저</strong>, 그 뒤 <strong>영문·외국 문헌(알파벳순)</strong></li>
+<li><strong>저자 표기 통일</strong> — 동일 저자의 여러 문헌은 <strong>출판연도 순</strong>, 두 번째부터 저자명 생략 부호(<strong>---</strong>) 가능</li>
+<li>
+<p><strong>내어쓰기(Hanging Indent)</strong> — 각 항목 첫 줄을 내어써서 저자명이 드러나게</p>
+</li>
+<li>
+<p>Ch11: 참고문헌은 학문적 신뢰성과 윤리를 확보하는 핵심 요소, <strong>일관된 형식</strong>, <strong>본문 인용과 목록이 정확히 일치</strong>.</p>
+</li>
+</ol>
+<h3>7) 인용 방식 4가지 (Ch11) ★</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>방식</th>
+<th>정의</th>
+<th>표기</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>직접 인용</td>
+<td>원문 문장을 그대로</td>
+<td><strong>인용 부호 " "</strong> + 저자명·연도·<strong>쪽수</strong></td>
+<td>"청년 실업 문제는 … 구조적 요인에서 비롯된다."(유창민, 2024, p. 35).</td>
+</tr>
+<tr>
+<td>간접 인용</td>
+<td>핵심을 <strong>자신의 표현으로</strong> 재구성</td>
+<td>따옴표 없음, 출처 필수. <strong>가장 권장</strong></td>
+<td>청년 실업은 … 구조적 문제와 밀접한 관련이 있다(정윤희, 2024).</td>
+</tr>
+<tr>
+<td>요약 인용</td>
+<td>긴 내용을 핵심 논지 위주로 간결하게</td>
+<td>출처 필수</td>
+<td>최근 연구는 … 연계되어 있음을 강조한다(최중호, 2024).</td>
+</tr>
+<tr>
+<td>재인용</td>
+<td>원자료를 직접 확인 못 해 다른 문헌을 통해</td>
+<td><strong>불가피할 때만</strong>, 원저자 + 실제 참고한 문헌 함께</td>
+<td>김영수(2020)는 … 지적하였다(김수환, 2023에서 재인용).</td>
+</tr>
+</tbody>
+</table></div>
+<p>PPT 추가 규칙</p>
+<ul>
+<li>직접 인용: 짧으면 <strong>큰따옴표 + 주석</strong> / <strong>3줄 이상 긴 인용은 별도 인용 단락으로 분리 + 들여쓰기</strong> / 원문의 단어 하나, <strong>맞춤법 오류까지 그대로</strong> 유지</li>
+<li>간접 인용(패러프레이징): 핵심 아이디어 이해 → <strong>자신만의 문장 구조와 어휘로 재구성</strong> / <strong>단순 단어 교체는 표절</strong> / 괄호·주석 필수</li>
+<li>인용은 주장을 <strong>강화하는 보조 수단</strong>이지 보고서의 주된 내용이 되어서는 안 됨. 출처 없이 타인의 문장·아이디어 사용 = 학문적 윤리의 중대한 위반</li>
+</ul>
+<h3>8) 생성형 AI와 작성 윤리</h3>
+<ul>
+<li>아이디어 스케치·문법 교정에 AI를 쓰면 <strong>서문이나 주석에 사용 목적(과 프롬프트)을 투명하게</strong> 기술. 예: "본 보고서의 영문 문법 교정 과정에서 ChatGPT v4.0을 활용하였습니다."</li>
+<li><strong>AI는 저자가 될 수 없다</strong> — 책임 주체가 아니므로 단순 도구로 명시</li>
+<li><strong>환각(Hallucination)</strong> — AI가 만든 가짜 논문·허위 출처를 그대로 인용하면 <strong>연구 부정행위(위조/변조)</strong></li>
+</ul>
+<h3>9) 제출 전 체크리스트</h3>
+<ul>
+<li>남의 아이디어·문장을 내 것처럼 쓰지 않고 출처 100% 명시?</li>
+<li>각주/내주의 출처가 참고문헌에 빠짐없이?</li>
+<li>매체별 양식의 <strong>문장부호와 순서</strong>를 지켰는가?</li>
+<li>AI 허위 출처를 검증 없이 인용하지 않았는가?</li>
+</ul></section>
+<section class="sum" id="s3"><h2>3. 논리적 오류 (Ch6)</h2><p>정의: 겉보기에는 타당해 보이지만 실제로는 <strong>근거가 부족하거나 잘못된 추론</strong>에 기반한 사고의 오류.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>오류</th>
+<th>핵심</th>
+<th>교재 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인신공격</td>
+<td>주장이 아니라 <strong>사람</strong>(성격·외모·배경·동기·신분)을 공격</td>
+<td>"세금도 안 내는 사람이 말하는 경제 정책을 믿어?" / "너는 학생이잖아, 말할 자격 없어."</td>
+</tr>
+<tr>
+<td>성급한 일반화</td>
+<td><strong>소수 사례</strong>로 전체 판단</td>
+<td>"택시 두 번 탔는데 불친절 → 택시 기사는 다 불친절"</td>
+</tr>
+<tr>
+<td>잘못된 인과 관계</td>
+<td><strong>시간적 선후·상관</strong>을 인과로 착각, <strong>제3의 요인</strong> 무시</td>
+<td>"그 펜 쓰면 점수 잘 나와" / "게임 많이 하는 청소년 범죄 증가 → 게임이 범죄 유발"</td>
+</tr>
+<tr>
+<td>흑백 논리</td>
+<td>다양한 선택지를 <strong>두 극단</strong>으로 단순화</td>
+<td>"우리 편 아니면 적" / "찬성 안 하면 나라를 망치고 싶은 것"</td>
+</tr>
+<tr>
+<td>권위에 호소</td>
+<td>유명·권위 있다는 이유만으로 정당화(특히 <strong>비전문 분야</strong>)</td>
+<td>"유명 배우도 먹는 보조제니까 효과 있어" / "교수님 말씀이니 무조건 맞아"</td>
+</tr>
+<tr>
+<td>힘에 호소</td>
+<td>근거 대신 <strong>위협·강압</strong></td>
+<td>"반대하면 직장에서 불이익"</td>
+</tr>
+<tr>
+<td>동정에 호소</td>
+<td>근거 대신 <strong>불쌍한 처지·감정</strong></td>
+<td>"시험 못 보면 부모님 실망, 점수 잘 주세요"</td>
+</tr>
+</tbody>
+</table></div>
+<p>연습문제 정답: 1 인신공격(정치인이라는 신분) / 2 성급한 일반화 / 3 잘못된 인과 관계 / 4 흑백 논리 / 5 권위에 호소 / 6 힘에 호소 / 7 동정에 호소</p></section>
+<section class="sum" id="s4"><h2>4. 시사적 글쓰기 (Ch8)</h2><ul>
+<li>정의: 사회의 사건·현안을 <strong>분석·평가</strong>하고 자신의 견해를 논리적으로 표현하는 글. AI 시대일수록 중요한 사실을 <strong>'선별'</strong>하고 본질을 파악하는 능력이 핵심.</li>
+</ul>
+<h3>신문 기사 — 사실성·객관성</h3>
+<ul>
+<li>육하원칙(누가·언제·어디서·무엇을·어떻게·왜), <strong>역피라미드 구조</strong>(중요한 사실 앞에), 사회적 <strong>의제 설정</strong> 기능</li>
+<li>구조 4요소</li>
+<li><strong>제목</strong>: 핵심 압축, 과장·감정 표현 X, 숫자 활용. 예: '부산 해변, 일회용 컵 폐기물 30% 증가'</li>
+<li><strong>리드</strong>: 첫 문단, 육하원칙으로 핵심 요약 (요약 리드·설명 리드·현장 리드)</li>
+<li><strong>본문</strong>: 역피라미드, <strong>여러 이해관계자 인용으로 균형</strong>, 수치·자료, 맥락 설명 (바이라인=작성자·소속 / 데이터라인=취재 지역·날짜)</li>
+<li><strong>마무리</strong>: 의미 정리·향후 전망, <strong>기자의 주관적 의견 배제</strong></li>
+<li>기사 쓰기가 길러 주는 힘: 사회 이해·시사 상식 / 비판적 사고·논리력 / 글쓰기·표현력 / 자기 생각 정리·전달 / 미래 핵심 역량</li>
+<li><strong>가짜 뉴스</strong>: 의도적으로 조작·왜곡된 정보(실수·오보와 다름). 자극적 제목, 근거 없는 주장, 익명 발언. 검증: 출처·발표 기관 확인, 공식 자료·논문과 대조, 전문가 의견 확인. <strong>사실 vs 주장 구별</strong></li>
+</ul>
+<h3>비판적 에세이 — 주장 + 근거·논리</h3>
+<ul>
+<li>흐름: 문제 제기 → 분석과 평가 → 논리적 입장 제시. "옳다/그르다"가 아니라 <strong>왜 그렇게 판단하는지</strong> 합리적 이유</li>
+<li>서론: 현안 소개·중요성·기본 입장 암시·논점 예고</li>
+<li>본론: 현황·원인 분석, 다양한 관점·사례, <strong>반대 의견 검토·반박</strong>, <strong>한 문단 = 한 논점</strong></li>
+<li>결론: 요약 + 최종 입장 + (대안·제언), <strong>새로운 논거 금지</strong></li>
+</ul></section>
+<section class="sum" id="s5"><h2>5. 감상문 — 비평적 글쓰기 (Ch9)</h2><ul>
+<li>감상문은 단순한 감정 반응이 아니라 작품이 나에게 던진 의미를 <strong>언어로 재구성</strong>하는 글. "나는 <strong>왜</strong> 그렇게 느꼈는가?"에 답하는 일관된 흐름.</li>
+</ul>
+<h3>감상문의 요건 5가지</h3>
+<ol>
+<li><strong>명확한 중심 관점</strong> — 작품을 바라보는 나만의 해석의 틀, 도입–전개–결말을 관통</li>
+<li><strong>구체적이고 생생한 표현</strong> — "감동적이었다"(X) → 장면·대사·시각/음악 요소로 근거. 화려한 수사보다 사실적 서술</li>
+<li><strong>비판적 해석과 자기 성찰</strong> — 작품 속 가치·모순, 현실과의 관련성. '작품 이야기'이자 '자신의 이야기'</li>
+<li><strong>독창성</strong> — 줄거리 요약·천편일률 X, 내가 특별히 주목한 장면, 자신만의 어휘와 문체</li>
+<li><strong>공감대 형성</strong> — 인상적 장면·질문으로 시작, 독자 경험·사회 이슈와 연결, 짧고 명료한 문장, 시각 요소</li>
+</ol>
+<h3>기본 구조</h3>
+<ul>
+<li>서론: 작품 기본 정보(짧게) + <strong>선택 동기</strong> + 방향 제시·문제 제기 → "줄거리 요약이 아니라 <strong>관심의 출발점</strong>"</li>
+<li>본론: 요약보다 <strong>해석</strong>, 감정보다 <strong>근거</strong> → "왜 그렇게 느꼈는가"</li>
+<li>결론: 서론의 질문으로 돌아가 <strong>요약·전망</strong>, 깨달음과 태도 변화</li>
+</ul>
+<h3>AI 활용 단계와 유의점</h3>
+<p>사전 준비(배경 조사) → 감상 과정(해석 확장) → 개요 작성(구조 도움) → <strong>초고는 스스로</strong>(AI 의존 금지) → 수정·보완(피드백 받되 <strong>자기 어휘·문체로 재조정</strong>) → 책임 있는 활용</p>
+<ul>
+<li>AI 한계: 구조 반복, 일반적 요약, 주요 정보 누락, <strong>거짓 생성</strong></li>
+<li>그대로 옮기면 <strong>표절</strong> / 활용했으면 "AI 도구의 도움을 받아 배경 자료를 정리하였다"처럼 <strong>출처 명시</strong> / 의존하면 사고력·문해력 저하 → AI는 <strong>협업적 도구</strong></li>
+</ul></section>
+<section class="sum" id="s6"><h2>6. 보고서 (Ch11)</h2><ul>
+<li>정의: 연구·답사·실험·감상 등의 결과를 <strong>일정한 형식과 절차</strong>에 따라 체계적으로 정리한 문서</li>
+</ul>
+<h3>종류 4가지</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>실험 보고서</td>
+<td>가설 검증·관찰 결과를 과학적·객관적으로, <strong>재현 가능성·정확성</strong>, 주관 배제</td>
+</tr>
+<tr>
+<td>조사·답사 보고서</td>
+<td>현장·문헌 조사 자료 분석, <strong>현장 기록의 충실성·자료 수집 방법의 타당성</strong></td>
+</tr>
+<tr>
+<td>감상 보고서</td>
+<td>주관 허용되나 작품 분석·이론 연계·비판적 관점 포함</td>
+</tr>
+<tr>
+<td>연구 보고서</td>
+<td>가장 엄격한 학술 형식, 문제 제기–선행 연구–방법–분석–결론, <strong>객관성·논리성·독창성 최고 수준</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3>형식 (순서)</h3>
+<p>표지(제목·소속·학번·성명·교과목·교수·제출일) → 목차 → 서론(주제·문제 제기·목적·범위·방법) → 본론(이론적 배경·방법·결과·해석, 시각 자료) → 결론(요약·의의·<strong>한계</strong>·향후 과제) → <strong>참고 문헌</strong> → 부록(설문지·원자료·인터뷰 기록·사진)</p>
+<h3>내용적 요건 4가지</h3>
+<ol>
+<li><strong>독창성</strong> — 고유한 관점·해석 (예: '청년 실업 원인' → '워라밸 가치관 변화가 기업 채용 문화에 미치는 상호작용')</li>
+<li><strong>정확성</strong> — 사실 근거 + 출처 (예: KDI, 2025, p. 45), 맞춤법·용어도</li>
+<li><strong>객관성</strong> — 감정·편향 배제, 수치·사례로 뒷받침 ("정부가 무능하다"(X) → 기대치 대비 수치 제시(O))</li>
+<li><strong>체계성</strong> — 서론–본론–결론의 명확한 구분과 논리적 연결 (결론에서 새 데이터 X)</li>
+</ol>
+<h3>작성 방법 7단계</h3>
+<p>① 주제 이해와 문제설정 ② 자료조사와 수집 ③ 서론–본론–결론 구조 설계 ④ 표현 방식(학술적 문체) ⑤ 인용 및 출처 표기 ⑥ 해석 및 비판적 사고(한계·개선 방향) ⑦ 점검 및 관리</p>
+<p>표현 방식 예시 — "나는 ~라고 생각한다" → "본 보고서는 ~로 판단하였다" / "요즘 학생들은…" → "최근 연구 결과에 따르면…" / "많이 늘었다" → "약 ○○% 증가하였다"</p></section>
+</div>
+</div></main>
+<script>
+{
+const pts=[30,30,10,10,10,10];
+const g=document.getElementById('grid');
+let h='',d=0;pts.forEach((p,i)=>{for(let k=0;k<p;k++){h+=`<i class="${i<2?'h':''}" style="animation-delay:${(d++)*6}ms"></i>`}});g.innerHTML=h;
+const views=['questions','summary'];
+const show=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'questions';views.forEach(x=>{document.getElementById('v-'+x).hidden=x!==v;document.getElementById('t-'+x).setAttribute('aria-selected',x===v)});document.getElementById('scorebox').hidden=v!=='questions'};
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.v}));
+addEventListener('hashchange',show);show();
+document.querySelectorAll('.legend a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(location.hash!=='#questions')location.hash='questions';requestAnimationFrame(()=>document.getElementById('q'+a.dataset.q).scrollIntoView({behavior:'smooth'}))}));
+document.querySelectorAll('.toc button').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth'})));
+document.querySelectorAll('.q').forEach((q,i)=>{if(i<2)q.classList.add('h');const ans=q.querySelector('.ans .body');const m=document.createElement('label');m.className='mine';m.innerHTML=`내 점수 <input type="number" inputmode="numeric" min="0" max="${pts[i]}" step="0.5" id="sc${i+1}"> / ${pts[i]}점`;ans.appendChild(m)});
+const KEY='writing-final-scores';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const ins=[...document.querySelectorAll('.mine input')];
+const sum=()=>{let t=0;ins.forEach((el,i)=>{let v=parseFloat(el.value);if(!isNaN(v)){v=Math.max(0,Math.min(pts[i],v));t+=v}});document.getElementById('total').textContent=`${t} / 100`};
+ins.forEach(el=>{if(st[el.id]!=null)el.value=st[el.id];el.addEventListener('input',()=>{st[el.id]=el.value;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}sum()})});sum();
+document.getElementById('resetsc').addEventListener('click',()=>{ins.forEach(el=>el.value='');st={};try{localStorage.removeItem(KEY)}catch(e){}sum()});
+const oa=document.getElementById('openall');oa.addEventListener('click',()=>{const ds=[...document.querySelectorAll('.ans')];const open=!ds.every(x=>x.open);ds.forEach(x=>x.open=open);oa.textContent=open?'답안 모두 접기':'답안 모두 펼치기'});
+}
+</script>
+</body>
+</html>
