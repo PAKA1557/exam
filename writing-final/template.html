@@ -73,6 +73,15 @@ strong{font-weight:700}
 .toc{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
 .toc button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 14px "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .toc button.hot{border-color:var(--red);color:var(--red)}
+.howto{background:var(--soft);border-radius:12px;padding:18px 20px;margin-bottom:8px}
+.howto h2{font:700 22px/1.3 "Noto Serif KR",serif;margin:0 0 12px}
+.steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;padding:0;margin:0}
+.steps li{counter-increment:s;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-weight:600;font-size:15px}
+.steps li::before{content:counter(s);display:block;font:900 22px/1 "Noto Serif KR",serif;color:var(--red);margin-bottom:4px}
+.lab{display:flex;justify-content:space-between;font-weight:700;margin:16px 0 6px}
+.cnt{font-weight:400;color:var(--mut);font-size:14px;white-space:nowrap}
+textarea{width:100%;font:16px/1.6 "IBM Plex Sans KR",sans-serif;padding:12px;border:1px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .note{font-size:14px;color:var(--mut);margin:18px 0 0}
 [hidden]{display:none!important}
 @media(max-width:600px){
@@ -100,6 +109,7 @@ table{font-size:13px}th,td{padding:6px 5px}
 </div></div>
 <nav class="tabs"><div class="wrap" role="tablist">
 <button class="tab" role="tab" id="t-questions" data-v="questions">예상문제</button>
+<button class="tab" role="tab" id="t-practice" data-v="practice">요약 연습</button>
 <button class="tab" role="tab" id="t-summary" data-v="summary">요약집</button>
 <span class="score" id="scorebox">내 점수 <strong id="total">0 / 100</strong></span>
 </div></nav>
@@ -108,6 +118,13 @@ table{font-size:13px}th,td{padding:6px 5px}
 <p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px"><button class="tool" id="openall" type="button">답안 모두 펼치기</button><button class="tool" id="resetsc" type="button">점수 지우기</button></p>
 %%CARDS%%
 <p class="note">배점은 "요약·참고문헌이 가장 크다"는 정보로 정한 추정치입니다. 자료: 교재 Ch6·Ch8·Ch9·Ch11, 연구윤리 강의자료. 2번의 『통섭의 식탁』은 연습용으로 추가한 항목입니다.</p>
+</div>
+<div id="v-practice" hidden>
+<div class="howto"><h2>지문을 배운 순서대로 요약하기</h2>
+<ol class="steps"><li>전체 구조 파악</li><li>중심 문장·핵심 내용</li><li>세부 정보·예시 구분</li><li>자신의 언어로 초안</li><li>점검 3포인트</li><li>최종 요약문</li></ol>
+<details class="ans chk"><summary>답안 작성 체크리스트</summary><div class="body">%%CHK%%</div></details>
+<p class="note" style="margin-top:10px">연습 1은 교재 예시, 2~4는 연습용으로 새로 쓴 지문입니다. 쓴 요약문은 이 브라우저에만 저장됩니다.</p></div>
+%%PRAC%%
 </div>
 <div id="v-summary" hidden>
 <div class="toc">%%TOC%%</div>
@@ -119,7 +136,7 @@ table{font-size:13px}th,td{padding:6px 5px}
 const pts=[30,30,10,10,10,10];
 const g=document.getElementById('grid');
 let h='',d=0;pts.forEach((p,i)=>{for(let k=0;k<p;k++){h+=`<i class="${i<2?'h':''}" style="animation-delay:${(d++)*6}ms"></i>`}});g.innerHTML=h;
-const views=['questions','summary'];
+const views=['questions','practice','summary'];
 const show=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'questions';views.forEach(x=>{document.getElementById('v-'+x).hidden=x!==v;document.getElementById('t-'+x).setAttribute('aria-selected',x===v)});document.getElementById('scorebox').hidden=v!=='questions'};
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.v}));
 addEventListener('hashchange',show);show();
@@ -131,7 +148,9 @@ const ins=[...document.querySelectorAll('.mine input')];
 const sum=()=>{let t=0;ins.forEach((el,i)=>{let v=parseFloat(el.value);if(!isNaN(v)){v=Math.max(0,Math.min(pts[i],v));t+=v}});document.getElementById('total').textContent=`${t} / 100`};
 ins.forEach(el=>{if(st[el.id]!=null)el.value=st[el.id];el.addEventListener('input',()=>{st[el.id]=el.value;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}sum()})});sum();
 document.getElementById('resetsc').addEventListener('click',()=>{ins.forEach(el=>el.value='');st={};try{localStorage.removeItem(KEY)}catch(e){}sum()});
-const oa=document.getElementById('openall');oa.addEventListener('click',()=>{const ds=[...document.querySelectorAll('.ans')];const open=!ds.every(x=>x.open);ds.forEach(x=>x.open=open);oa.textContent=open?'답안 모두 접기':'답안 모두 펼치기'});
+const PK='writing-final-practice';let pt={};try{pt=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
+document.querySelectorAll('.pr textarea').forEach(ta=>{const c=document.querySelector(`.cnt[data-for="${ta.id}"]`);const up=()=>{const t=ta.value.trim();const n=t?t.split(/(?<=[.?!다])\s+/).filter(Boolean).length:0;c.textContent=`${ta.value.length}자 · 약 ${n}문장`};if(pt[ta.id])ta.value=pt[ta.id];up();ta.addEventListener('input',()=>{pt[ta.id]=ta.value;try{localStorage.setItem(PK,JSON.stringify(pt))}catch(e){}up()})});
+const oa=document.getElementById('openall');oa.addEventListener('click',()=>{const ds=[...document.querySelectorAll('#v-questions .ans')];const open=!ds.every(x=>x.open);ds.forEach(x=>x.open=open);oa.textContent=open?'답안 모두 접기':'답안 모두 펼치기'});
 }
 </script>
 </body>
